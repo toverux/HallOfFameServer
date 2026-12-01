@@ -66,7 +66,7 @@ TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` in
 - `.github/workflows` – CI
 - `docs/adr` – Architecture decision records; read before re-deciding something already settled.
 - `docs/agents/dependency-updates.md` – Dependency ledger: skipped upgrades and workarounds for a dependency's bug, each with what lifts it; read before upgrading a dependency.
-- `docs/solutions` – Problem-shaped learnings captured by the `/compound` skill (root cause, gotcha, "what didn't work"); search it before diagnosing or re-deciding.
+- `docs/solutions` – Problem-shaped learnings captured by the `/ca-compound` skill (root cause, gotcha, "what didn't work"); search it before diagnosing or re-deciding.
 
 ## Commands
 

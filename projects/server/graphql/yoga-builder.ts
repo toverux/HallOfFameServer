@@ -76,10 +76,11 @@ function handleErrors(
 ): void {
   // We will iterate each error to log them.
   for (const error of errors) {
-    // Extract request ID from Fastify if available.
-    const reqId = isAppGraphQLContext(context.contextValue)
-      ? context.contextValue.req.id
-      : 'unknown';
+    // The Fastify request sits on Yoga's server context while validating, and on the app context
+    // while executing.
+    const reqId =
+      [context, context.contextValue].find(value => isAppGraphQLContext(value))?.req.id ??
+      'unknown';
 
     // Extract the cause error if we received a GraphQLError.
     const originalError = error instanceof GraphQLError ? error.cause : undefined;

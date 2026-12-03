@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
+import { styleText } from 'node:util';
 import type { Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { type ClientSession, type Db, MongoClient } from 'mongodb';
 import { Command, CommandRunner } from 'nest-commander';
 import type { Migration } from '../../../../prisma/migrations/types';
@@ -29,12 +29,13 @@ export class MigrateCommand extends CommandRunner {
       const pendingMigrations = await this.getPendingMigrations();
 
       if (!pendingMigrations.length) {
-        iconsole.info(chalk.bold.greenBright(`No pending migrations to run.`));
+        iconsole.info(styleText(['bold', 'greenBright'], `No pending migrations to run.`));
         return;
       }
 
       iconsole.info(
-        chalk.bold(
+        styleText(
+          'bold',
           `Found ${pendingMigrations.length} pending migrations: ${pendingMigrations.join(', ')}.`
         )
       );
@@ -44,21 +45,22 @@ export class MigrateCommand extends CommandRunner {
       try {
         await session.withTransaction(async () => {
           for (const migrationFile of pendingMigrations) {
-            iconsole.info(`⌛ Running migration ${chalk.bold(migrationFile)}...`);
+            iconsole.info(`⌛ Running migration ${styleText('bold', migrationFile)}...`);
 
             await this.runMigration(migrationFile, session);
 
-            iconsole.info(`✅ Ran migration ${chalk.bold(migrationFile)}`);
+            iconsole.info(`✅ Ran migration ${styleText('bold', migrationFile)}`);
           }
         });
 
-        iconsole.info(chalk.bold.greenBright(`All migrations completed successfully.`));
+        iconsole.info(styleText(['bold', 'greenBright'], `All migrations completed successfully.`));
       } finally {
         await session.endSession();
       }
     } catch (error) {
       iconsole.error(
-        chalk.bold.redBright(
+        styleText(
+          ['bold', 'redBright'],
           `Error running migrations (no changes have been persisted to the database).`
         )
       );

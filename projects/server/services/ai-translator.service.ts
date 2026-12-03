@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { oneLine } from 'common-tags';
 import OpenAi from 'openai';
+import { zodTextFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 import type { Creator } from '#prisma-lib/client';
-import type { JsonObject, JsonValue } from '../../shared/utils/json';
 
 export interface TranslationResponse {
   readonly twoLetterLocaleCode: string;
@@ -140,26 +140,10 @@ export class AiTranslatorService {
   ];
 
   /**
-   * The schema we want the AI to output, OpenAI supports JSON Schema.
-   * To ensure we get good data back, the response is further validated with
-   * {@link openAiResponseZodSchema}.
+   * The output the model must produce: OpenAI receives it as a strict JSON Schema, and the SDK
+   * validates the response against it, so every property is present and non-empty.
    */
-  private static readonly openAiResponseJsonSchema: JsonObject = {
-    type: 'object',
-    additionalProperties: false,
-    required: ['twoLetterLocaleCode', 'transliteration', 'translation'],
-    properties: {
-      twoLetterLocaleCode: { type: 'string' },
-      transliteration: { type: 'string' },
-      translation: { type: 'string' }
-    }
-  };
-
-  /**
-   * Represents the schema for validating a translation response from OpenAI.
-   * This schema ensures that all required properties are present and non-empty.
-   */
-  private static readonly openAiResponseZodSchema = z.strictObject({
+  private static readonly openAiResponseSchema = z.strictObject({
     twoLetterLocaleCode: z.string().length(2).nonempty(),
     transliteration: z.string().nonempty(),
     translation: z.string().nonempty()
@@ -218,7 +202,7 @@ export class AiTranslatorService {
   }): Promise<TranslationResponse> {
     this.logger.verbose(`Translating "${input}"`);
 
-    const response = await this.openAi.responses.create({
+    const response = await this.openAi.responses.parse({
       model: 'gpt-6-astra',
       reasoning: { effort: 'medium' },
       safety_identifier: creatorId,
@@ -226,14 +210,7 @@ export class AiTranslatorService {
         { role: 'system', content: AiTranslatorService.composePrompt(prompt, input) },
         { role: 'user', content: input }
       ],
-      text: {
-        format: {
-          type: 'json_schema',
-          name: 'translation',
-          strict: true,
-          schema: AiTranslatorService.openAiResponseJsonSchema
-        }
-      }
+      text: { format: zodTextFormat(AiTranslatorService.openAiResponseSchema, 'translation') }
     });
 
     // The call above should throw if there is an error, but we check it here just in case.
@@ -241,11 +218,12 @@ export class AiTranslatorService {
       throw new Error(response.error.message);
     }
 
-    // Parse the JSON response from the model.
-    const responseJson = AiTranslatorService.parseJsonResponse(response.output_text);
+    const result = response.output_parsed;
 
-    // Make sure the JSON from the model is valid.
-    const result = AiTranslatorService.openAiResponseZodSchema.parse(responseJson);
+    // A refusal, for one, carries no output to parse.
+    if (!result) {
+      throw new Error(`OpenAI returned no translation (${response.id}).`);
+    }
 
     this.logger.log(
       oneLine`
@@ -268,13 +246,5 @@ export class AiTranslatorService {
       ...(scriptRules.length ? [AiTranslatorService.scriptRulesIntro, ...scriptRules] : []),
       AiTranslatorService.closing
     ].join('\n');
-  }
-
-  private static parseJsonResponse(outputText: string): JsonValue {
-    try {
-      return JSON.parse(outputText);
-    } catch (error) {
-      throw new Error(`Invalid JSON response from OpenAI: ${outputText}`, { cause: error });
-    }
   }
 }

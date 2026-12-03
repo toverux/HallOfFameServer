@@ -270,7 +270,7 @@ export class ModerateMergeCommand extends CommandRunner {
       const keepSecondButton = document.querySelector('#keep-second')!;
       // oxlint-enable typescript/no-non-null-assertion
 
-      let data: ScreenshotsData | undefined = undefined;
+      let data: ScreenshotsData | undefined;
 
       let curScreenshot: ScreenshotsData['firstScreenshot'] | ScreenshotsData['secondScreenshot'];
 

@@ -23,6 +23,8 @@ export function yogaBuilder(
     schema: builder.toSchema(),
     debug: config.env == 'development',
     batching: true,
+    // Fastify already logs each request, and `handleErrors` logs the errors.
+    logging: false,
     maskedErrors: {
       isDev: config.env == 'development',
       maskError

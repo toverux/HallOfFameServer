@@ -11,6 +11,7 @@ describe('allFulfilled', () => {
     ]);
 
     expect(values).toEqual([1, 'two', 3]);
+
     expectTypeOf(values).toEqualTypeOf<[number, string, number]>();
   });
 

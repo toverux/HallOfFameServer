@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
 import { SkyveService } from '../../../services';
@@ -17,6 +17,6 @@ export class ModSkyveSyncCommand extends CommandRunner {
   public override async run(): Promise<void> {
     const changed = await this.skyveService.syncCompatibilityData();
 
-    iconsole.info(chalk.bold(`Done: ${changed} verdicts changed.`));
+    iconsole.info(styleText('bold', `Done: ${changed} verdicts changed.`));
   }
 }

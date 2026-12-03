@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { stripIndent } from 'common-tags';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import puppeteer, { type Page, PuppeteerError } from 'puppeteer';
@@ -50,7 +50,7 @@ export class ModerateShowcasedModsCommand extends CommandRunner {
       include: { creator: true }
     });
 
-    iconsole.log(chalk.bold(`Found ${screenshots.length} screenshots to moderate.`));
+    iconsole.log(styleText('bold', `Found ${screenshots.length} screenshots to moderate.`));
 
     if (!screenshots.length) {
       return;
@@ -132,7 +132,8 @@ export class ModerateShowcasedModsCommand extends CommandRunner {
           );
         } else {
           iconsole.error(
-            chalk.bold.redBright(
+            styleText(
+              ['bold', 'redBright'],
               `Could not fetch showcased mod #${modId} of screenshot #${screenshot.id}, skipped.`
             )
           );
@@ -165,7 +166,7 @@ export class ModerateShowcasedModsCommand extends CommandRunner {
       );
     }
 
-    iconsole.info(chalk.bold(`All screenshots have been moderated.`));
+    iconsole.info(styleText('bold', `All screenshots have been moderated.`));
   }
 
   private getPageHtml(): string {
@@ -283,7 +284,7 @@ export class ModerateShowcasedModsCommand extends CommandRunner {
       const removeButtonEl = document.querySelector('.info #remove')!;
       // oxlint-enable typescript/no-non-null-assertion
 
-      let screenshot: ModeratedScreenshot | undefined = undefined;
+      let screenshot: ModeratedScreenshot | undefined;
 
       const hofWindow = globalThis as unknown as HofWindow;
 

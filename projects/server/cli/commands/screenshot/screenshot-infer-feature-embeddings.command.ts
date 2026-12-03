@@ -1,6 +1,6 @@
 import * as os from 'node:os';
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine } from 'common-tags';
 import { filesize } from 'filesize';
 import { CommandRunner, Option, SubCommand } from 'nest-commander';
@@ -101,11 +101,11 @@ export class ScreenshotInferFeatureEmbeddingsCommand extends CommandRunner {
     });
 
     if (screenshots.length == 0) {
-      iconsole.info(chalk.bold(`No screenshots to process.`));
+      iconsole.info(styleText('bold', `No screenshots to process.`));
       return;
     }
 
-    iconsole.info(chalk.bold(`Found ${screenshots.length} screenshots to process.`));
+    iconsole.info(styleText('bold', `Found ${screenshots.length} screenshots to process.`));
 
     let processedCount = 0;
 
@@ -118,7 +118,7 @@ export class ScreenshotInferFeatureEmbeddingsCommand extends CommandRunner {
         mergeMap(async (screenshotsBatch, index) => {
           iconsole.info(
             oneLine`
-            ${chalk.bold.blueBright(`Starting batch ${index + 1} of ${totalBatches}`)}
+            ${styleText(['bold', 'blueBright'], `Starting batch ${index + 1} of ${totalBatches}`)}
             ${this.getFreeMemText()}`
           );
 
@@ -134,7 +134,7 @@ export class ScreenshotInferFeatureEmbeddingsCommand extends CommandRunner {
 
           iconsole.info(
             oneLine`
-            ${chalk.bold.greenBright(`Batch ${index + 1} of ${totalBatches} successful`)}
+            ${styleText(['bold', 'greenBright'], `Batch ${index + 1} of ${totalBatches} successful`)}
             (${processedCount}/${screenshots.length})
             ${this.getFreeMemText()}`
           );
@@ -143,12 +143,12 @@ export class ScreenshotInferFeatureEmbeddingsCommand extends CommandRunner {
       )
     );
 
-    iconsole.info(chalk.bold(`Done processing ${screenshots.length} screenshots.`));
+    iconsole.info(styleText('bold', `Done processing ${screenshots.length} screenshots.`));
   }
 
   private getFreeMemText(): string {
     const freeMem = filesize(os.freemem());
 
-    return chalk.dim(`(free memory=${freeMem})`);
+    return styleText('dim', `(free memory=${freeMem})`);
   }
 }

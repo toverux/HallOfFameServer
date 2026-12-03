@@ -1,8 +1,9 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine, stripIndent } from 'common-tags';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
+import { nn } from '../../../../shared/utils/type-assertion';
 import { CreatorService, PrismaService } from '../../../services';
 
 @SubCommand({
@@ -24,7 +25,7 @@ export class CreatorTranslateCommand extends CommandRunner {
       select: { id: true, creatorId: true, creatorName: true }
     });
 
-    iconsole.info(chalk.bold(`Found ${creators.length} creators to process.`));
+    iconsole.info(styleText('bold', `Found ${creators.length} creators to process.`));
 
     let translatedCount = 0;
 
@@ -39,7 +40,7 @@ export class CreatorTranslateCommand extends CommandRunner {
 
       iconsole.info(
         oneLine`
-        ${chalk.bold(result.creator.creatorName)} (${result.creator.creatorNameLocale})
+        ${styleText('bold', nn(result.creator.creatorName))} (${result.creator.creatorNameLocale})
         → ${result.creator.creatorNameLatinized}
         → ${result.creator.creatorNameTranslated}`
       );
@@ -47,7 +48,7 @@ export class CreatorTranslateCommand extends CommandRunner {
 
     iconsole.info(
       stripIndent`
-      ${chalk.bold(`Done processing ${creators.length} creators.`)}
+      ${styleText('bold', `Done processing ${creators.length} creators.`)}
       Translated ${translatedCount} creator names.`
     );
   }

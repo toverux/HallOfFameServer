@@ -169,6 +169,7 @@ function checkDiscordConfig(): void {
   }
 
   // Reading a variable throws when it is missing.
+  // oxlint-disable-next-line typescript/no-meaningless-void-operator - the reads are the check
   void [discord.applicationId, discord.publicKey, discord.channelId];
 
   // Only the parsed list can still come out empty.

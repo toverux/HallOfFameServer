@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
 import { ModService } from '../../../services';
@@ -18,7 +18,8 @@ export class ModResyncCommand extends CommandRunner {
     const { refreshed, unretired, retired, failed } = await this.modService.resyncAll();
 
     iconsole.info(
-      chalk.bold(
+      styleText(
+        'bold',
         `Done: ${refreshed} refreshed, ${unretired} un-retired, ${retired} retired, ${failed} failed.`
       )
     );

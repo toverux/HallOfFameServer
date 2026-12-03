@@ -596,7 +596,7 @@ function settingFamily(): Prisma.InputJsonObject {
       vars: { key: { $arrayElemAt: [{ $split: ['$$this.k', '/'] }, 0] } },
       in: {
         $cond: [
-          { $regexMatch: { input: '$$key', regex: '^PhotoModeRenderSystem\\.' } },
+          { $regexMatch: { input: '$$key', regex: String.raw`^PhotoModeRenderSystem\.` } },
           '$$key',
           { $arrayElemAt: [{ $split: ['$$key', '.'] }, 0] }
         ]

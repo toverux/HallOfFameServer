@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine } from 'common-tags';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
@@ -24,6 +24,6 @@ export class ScreenshotMergeCommand extends CommandRunner {
     // Already does info logging, no need to repeat.
     await this.screenshotMergingService.mergeScreenshots(targetId, sourceIds);
 
-    iconsole.info(chalk.bold(`Done.`));
+    iconsole.info(styleText('bold', `Done.`));
   }
 }

@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine, stripIndent } from 'common-tags';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
@@ -24,7 +24,7 @@ export class ScreenshotTranslateCommand extends CommandRunner {
       select: { id: true, creatorId: true, cityName: true }
     });
 
-    iconsole.info(chalk.bold(`Found ${screenshots.length} screenshots to process.`));
+    iconsole.info(styleText('bold', `Found ${screenshots.length} screenshots to process.`));
 
     let translatedCount = 0;
     let translatedCachedCount = 0;
@@ -39,13 +39,13 @@ export class ScreenshotTranslateCommand extends CommandRunner {
       translatedCount++;
 
       let message = oneLine`
-        ${chalk.bold(result.screenshot.cityName)} (${result.screenshot.cityNameLocale})
+        ${styleText('bold', result.screenshot.cityName)} (${result.screenshot.cityNameLocale})
         → ${result.screenshot.cityNameLatinized}
         → ${result.screenshot.cityNameTranslated}`;
 
       if (result.cached) {
         translatedCachedCount++;
-        message = chalk.dim(`${message} (cached)`);
+        message = styleText('dim', `${message} (cached)`);
       }
 
       iconsole.info(message);
@@ -53,8 +53,8 @@ export class ScreenshotTranslateCommand extends CommandRunner {
 
     iconsole.info(
       stripIndent`
-      ${chalk.bold(`Done processing ${screenshots.length} screenshots.`)}
-      Translated ${translatedCount} screenshots ${chalk.dim(`(${translatedCachedCount} cached)`)}.`
+      ${styleText('bold', `Done processing ${screenshots.length} screenshots.`)}
+      Translated ${translatedCount} screenshots ${styleText('dim', `(${translatedCachedCount} cached)`)}.`
     );
   }
 }

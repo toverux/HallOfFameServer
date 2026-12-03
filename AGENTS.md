@@ -32,12 +32,13 @@ When changing public API behavior, pull the latest `dev` branch in `../hof-viewe
 - **Error Tracking**: Sentry; the mod's error reports go to a `mod` project of their own, through a second client.
 - **Moderation notifications**: Discord, through a REST client holding the bot token (`discord.service.ts`) and a signed interactions route the moderator's buttons reach (`discord.controller.ts`), no SDK or gateway; `HOF_DISCORD_BOT_TOKEN=disabled` turns it off.
 - **Containerization**: Docker.
-- **Toolchain**: oxfmt formats and oxlint lints, both extending `@toverux/blanc-hopital`, which also supplies the tsconfig bases; lefthook runs tsc/oxlint/oxfmt on staged files at pre-commit.
+- **Toolchain**: oxfmt formats and oxlint lints, both extending `@toverux/blanc-hopital`, which also supplies the tsconfig bases; lefthook runs bun check/oxlint/oxfmt on staged files at pre-commit.
 
 ## Project settings
 
 TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` included; `tsconfig.app.json` narrows it to the three Angular entry points for the client build:
 
+- `bun check` type-checks with TypeScript 7's semantics; the `typescript` 6.0.3 package serves the editor and the Angular compiler, so the editor can disagree with `mise check` on a TypeScript 7 change.
 - TypeScript 6.0.3, extending `@toverux/blanc-hopital/tsconfig/strict` (strictest, minus `noPropertyAccessFromIndexSignature`) and `/tsconfig/bun`.
 - `verbatimModuleSyntax` and `erasableSyntaxOnly` on; `isolatedModules` on, except off in the Angular build.
 - `experimentalDecorators` and `emitDecoratorMetadata` on, for NestJS and Angular dependency injection.

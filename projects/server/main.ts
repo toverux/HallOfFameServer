@@ -1,6 +1,5 @@
 import './sentry';
 import { NestFactory } from '@nestjs/core';
-import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
 import { config, setRuntimeType } from './config';
 import { configureApp } from './configure-app';
@@ -13,7 +12,7 @@ await linkEnvFilesForWatchMode();
 await bootstrap();
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, createFastifyAdapter(), {
+  const app = await NestFactory.create(AppModule, createFastifyAdapter(), {
     // Buffer logs until Sentry logger is instantiated.
     bufferLogs: true,
     // Discord signs the raw body of the interactions it sends.

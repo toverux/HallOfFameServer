@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
 import { ScreenshotStatsService } from '../../../services';
@@ -17,6 +17,6 @@ export class ScreenshotResyncStatsCommand extends CommandRunner {
   public override async run(): Promise<void> {
     await this.screenshotStatsService.resyncStats();
 
-    iconsole.info(chalk.bold(`Done.`));
+    iconsole.info(styleText('bold', `Done.`));
   }
 }

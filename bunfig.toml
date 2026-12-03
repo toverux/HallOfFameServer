@@ -7,3 +7,7 @@ preload = [
 ]
 # Live tests call real APIs under their own config, run by `mise test:openai`.
 pathIgnorePatterns = ["**/*.live.test.ts"]
+
+[install]
+# Supply-chain delay: skip package versions published less than 3 days ago.
+minimumReleaseAge = "3d"

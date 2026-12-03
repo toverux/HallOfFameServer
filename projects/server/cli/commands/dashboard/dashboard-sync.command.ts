@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { HttpStatus, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { z } from 'zod';
 import type { Prisma } from '#prisma-lib/client';
@@ -177,7 +177,7 @@ export class DashboardSyncCommand extends CommandRunner {
 
     const dashboardUrl = new URL(`dashboard/${dashboardId}`, url);
 
-    iconsole.info(chalk.bold(`Synced ${cardIds.size} questions to ${dashboardUrl}.`));
+    iconsole.info(styleText('bold', `Synced ${cardIds.size} questions to ${dashboardUrl}.`));
   }
 }
 

@@ -1,8 +1,8 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import path from 'node:path';
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine } from 'common-tags';
 import {
   CommandRunner,
@@ -78,7 +78,7 @@ export class ModerateReportsCommand extends CommandRunner {
       });
 
       if (!screenshot) {
-        iconsole.info(chalk.bold(`All screenshots have been moderated.`));
+        iconsole.info(styleText('bold', `All screenshots have been moderated.`));
         break;
       }
 

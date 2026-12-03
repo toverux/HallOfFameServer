@@ -2,11 +2,11 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
+import { styleText } from 'node:util';
 import overpassSrc from '@fontsource-variable/overpass';
 import firaCodeSrc from '@fontsource/ibm-plex-mono';
 import { Inject, type Provider } from '@nestjs/common';
 import * as Bun from 'bun';
-import chalk from 'chalk';
 import { commaLists, oneLine, stripIndent } from 'common-tags';
 import * as dateFns from 'date-fns';
 import { Command, CommandRunner, Option } from 'nest-commander';
@@ -110,7 +110,10 @@ export class DigestCommand extends CommandRunner {
           });
 
     iconsole.log(
-      chalk.bold.underline(`\n🏆 Hall of Fame Digest — ${dateFns.format(startDate, 'MMMM yyyy')}`)
+      styleText(
+        ['bold', 'underline'],
+        `\n🏆 Hall of Fame Digest — ${dateFns.format(startDate, 'MMMM yyyy')}`
+      )
     );
 
     await fs.rm(DigestCommand.outputPath, { recursive: true, force: true });
@@ -138,7 +141,7 @@ export class DigestCommand extends CommandRunner {
     try {
       for (const generator of generators) {
         // oxlint-disable-next-line no-magic-numbers
-        iconsole.log(chalk.bold(`\n${'='.repeat(30)}\n`));
+        iconsole.log(styleText('bold', `\n${'='.repeat(30)}\n`));
 
         const pages: Page[] = [];
 
@@ -622,7 +625,7 @@ export class DigestCommand extends CommandRunner {
 }
 
 function title(text: string): string {
-  return chalk.bold(`# ${text}\n`);
+  return styleText('bold', `# ${text}\n`);
 }
 
 function para(text: string): string {

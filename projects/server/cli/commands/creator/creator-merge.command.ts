@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import type { Prisma } from '#prisma-lib/client';
 import { iconsole } from '../../../../shared/iconsole';
@@ -52,35 +52,40 @@ export class CreatorMergeCommand extends CommandRunner {
       throw `Creator ${target} and ${duplicate} are the same account.`;
     }
 
-    iconsole.info(chalk.bold(`Merging`), duplicateCreator, chalk.bold(`into`), targetCreator);
+    iconsole.info(
+      styleText('bold', `Merging`),
+      duplicateCreator,
+      styleText('bold', `into`),
+      targetCreator
+    );
 
     const { count: updatedScreenshots } = await prisma.screenshot.updateMany({
       where: { creatorId: duplicateCreator.id },
       data: { creatorId: targetCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Updated ${updatedScreenshots} screenshots.`));
+    iconsole.info(styleText('bold', `Updated ${updatedScreenshots} screenshots.`));
 
     const { count: updatedFavorites } = await prisma.favorite.updateMany({
       where: { creatorId: duplicateCreator.id },
       data: { creatorId: targetCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Updated ${updatedFavorites} favorites.`));
+    iconsole.info(styleText('bold', `Updated ${updatedFavorites} favorites.`));
 
     const { count: updatedViews } = await prisma.view.updateMany({
       where: { creatorId: duplicateCreator.id },
       data: { creatorId: targetCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Updated ${updatedViews} views.`));
+    iconsole.info(styleText('bold', `Updated ${updatedViews} views.`));
 
     const { count: updatedUsageEvents } = await prisma.usageEvent.updateMany({
       where: { creatorId: duplicateCreator.id },
       data: { creatorId: targetCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Updated ${updatedUsageEvents} usage events.`));
+    iconsole.info(styleText('bold', `Updated ${updatedUsageEvents} usage events.`));
 
     // A day both creators played keeps the target's record, the cascade deletes the duplicate's.
     const targetActivities = await prisma.creatorActivity.findMany({
@@ -96,7 +101,7 @@ export class CreatorMergeCommand extends CommandRunner {
       data: { creatorId: targetCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Updated ${updatedActivities} activity days.`));
+    iconsole.info(styleText('bold', `Updated ${updatedActivities} activity days.`));
 
     // The account dates from the player's first one, so a merged veteran is no newcomer.
     if (duplicateCreator.createdAt < targetCreator.createdAt) {
@@ -106,7 +111,7 @@ export class CreatorMergeCommand extends CommandRunner {
       });
 
       iconsole.info(
-        chalk.bold(`Dated the account from ${duplicateCreator.createdAt.toISOString()}.`)
+        styleText('bold', `Dated the account from ${duplicateCreator.createdAt.toISOString()}.`)
       );
     }
 
@@ -114,6 +119,6 @@ export class CreatorMergeCommand extends CommandRunner {
       where: { id: duplicateCreator.id }
     });
 
-    iconsole.info(chalk.bold(`Deleted duplicate creator ${duplicateCreator.id}.`));
+    iconsole.info(styleText('bold', `Deleted duplicate creator ${duplicateCreator.id}.`));
   }
 }

@@ -1,5 +1,5 @@
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { CommandRunner, SubCommand } from 'nest-commander';
 import { iconsole } from '../../../../shared/iconsole';
 import { config } from '../../../config';
@@ -24,6 +24,6 @@ export class ModeratePostCasesCommand extends CommandRunner {
 
     const postedCount = await this.moderationCases.postPendingCases();
 
-    iconsole.info(chalk.bold(`Posted ${postedCount} moderation cases to Discord.`));
+    iconsole.info(styleText('bold', `Posted ${postedCount} moderation cases to Discord.`));
   }
 }

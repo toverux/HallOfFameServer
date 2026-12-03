@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { styleText } from 'node:util';
 import { Inject, type Provider } from '@nestjs/common';
-import chalk from 'chalk';
 import { oneLine } from 'common-tags';
 import { format } from 'date-fns';
 import { Command, CommandRunner, Option } from 'nest-commander';
@@ -137,7 +137,7 @@ export class AnniversaryCommand extends CommandRunner {
 
       iconsole.info(
         oneLine`
-        🏙️ Processing city ${chalk.bold(city.cityName)},
+        🏙️ Processing city ${styleText('bold', city.cityName)},
         ${cityIndex + 1} of ${citiesRecap.length}...`
       );
 
@@ -146,7 +146,7 @@ export class AnniversaryCommand extends CommandRunner {
 
         iconsole.info(
           oneLine`
-          📸 Downloading ${chalk.bold(city.cityName)},
+          📸 Downloading ${styleText('bold', city.cityName)},
           screenshot ${screenshotIndex + 1} of ${city.screenshots.length}...`
         );
 
@@ -175,7 +175,7 @@ export class AnniversaryCommand extends CommandRunner {
         );
       }
 
-      iconsole.info(chalk.bold(`Done.`));
+      iconsole.info(styleText('bold', `Done.`));
     }
   }
 }

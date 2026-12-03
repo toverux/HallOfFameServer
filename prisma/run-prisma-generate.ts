@@ -5,8 +5,8 @@
 
 import path from 'node:path';
 import * as process from 'node:process';
+import { styleText } from 'node:util';
 import * as Bun from 'bun';
-import chalk from 'chalk';
 import { iconsole } from '../projects/shared/iconsole';
 
 const prismaPath = path.join(import.meta.dir, '../node_modules/.bin/prisma');
@@ -22,7 +22,7 @@ if (exitCode != 0) {
 
 const pothosSrcPath = path.join(import.meta.dir, 'lib/pothos-prisma-types.ts');
 
-iconsole.info(`Patching ${chalk.bold(path.relative('.', pothosSrcPath))}... `);
+iconsole.info(`Patching ${styleText('bold', path.relative('.', pothosSrcPath))}... `);
 
 const pothosSrc = await Bun.file(pothosSrcPath).text();
 

@@ -1,6 +1,6 @@
 import process from 'node:process';
+import { type InspectColor, styleText } from 'node:util';
 import { inspect } from 'bun';
-import chalk from 'chalk';
 import { CommandFactory } from 'nest-commander';
 import { iconsole } from '../../shared/iconsole';
 import { StandardError } from '../common/standard-error';
@@ -13,20 +13,20 @@ void CommandFactory.run(CliModule, {
   logger: {
     ...(config.verbose
       ? {
-          debug: log.bind(null, chalk.dim),
-          verbose: log.bind(null, chalk.dim)
+          debug: log.bind(null, 'dim'),
+          verbose: log.bind(null, 'dim')
         }
       : {}),
-    log: log.bind(null, chalk),
-    warn: log.bind(null, chalk.yellowBright),
-    error: log.bind(null, chalk.redBright),
-    fatal: log.bind(null, chalk.bgRedBright)
+    log: log.bind(null, undefined),
+    warn: log.bind(null, 'yellowBright'),
+    error: log.bind(null, 'redBright'),
+    fatal: log.bind(null, 'bgRedBright')
   },
   errorHandler: handleError,
   serviceErrorHandler: handleError
 });
 
-function log(formatter: typeof chalk, ...args: unknown[]): void {
+function log(format: InspectColor | undefined, ...args: unknown[]): void {
   const context = args.pop();
 
   for (const arg of args) {
@@ -35,7 +35,10 @@ function log(formatter: typeof chalk, ...args: unknown[]): void {
         ? arg
         : inspect(arg, { colors: true, depth: Number.POSITIVE_INFINITY });
 
-    iconsole.log(formatter(argStr), chalk.dim(`[${String(context)}]`));
+    iconsole.log(
+      format ? styleText(format, argStr) : argStr,
+      styleText('dim', `[${String(context)}]`)
+    );
   }
 }
 
@@ -47,7 +50,7 @@ function handleError(error: Error): void {
   }
 
   if (!config.verbose && error instanceof StandardError) {
-    iconsole.error(chalk.red(error.message));
+    iconsole.error(styleText('red', error.message));
   } else {
     // In verbose mode, we want to see the full stack trace and use the default error formatting.
     iconsole.error(error);

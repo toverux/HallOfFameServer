@@ -370,9 +370,9 @@ export class CreatorService {
     creator: Pick<Creator, 'id' | 'creatorName'>
   ): Promise<{ translated: false } | { translated: true; creator: Creator }> {
     // If no translation is needed, mark the creator as not needing translation.
-    if (
-      !(creator.creatorName && AiTranslatorService.isEligibleForTranslation(creator.creatorName))
-    ) {
+    if (!(
+      creator.creatorName && AiTranslatorService.isEligibleForTranslation(creator.creatorName)
+    )) {
       await this.prisma.creator.update({
         where: { id: creator.id },
         data: {

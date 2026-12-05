@@ -14,16 +14,21 @@ import { FastifyLoggerMiddleware } from './fastify';
 import { GraphQLModule } from './graphql';
 import { RestModule } from './rest';
 import { SharedModule } from './shared.module';
+import { StatsModule } from './stats';
 
 @Module({
   imports: [
     // No cron under test: jobs would mutate data or reach external services mid-test.
     ...(config.env == 'test' ? [] : [ScheduleModule.forRoot()]),
     SentryModule.forRoot(),
-    RouterModule.register([{ path: 'api/v1', module: RestModule }]),
+    RouterModule.register([
+      { path: 'api/v1', module: RestModule },
+      { path: 'api/stats/v1', module: StatsModule }
+    ]),
     GraphQLModule.forRoot(),
     SharedModule.forRoot(),
-    RestModule
+    RestModule,
+    StatsModule
   ]
 })
 export class AppModule implements NestModule {

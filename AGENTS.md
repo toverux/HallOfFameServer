@@ -54,6 +54,7 @@ TypeScript, one root `tsconfig.json` covering the whole repo; `tsconfig.app.json
 - `projects/server` – NestJS backend code
 - `projects/server/rest` – REST API controllers
 - `projects/server/graphql` – GraphQL resolvers and schema
+- `projects/server/stats` – The public statistics API (`/api/stats/v1`), an external contract
 - `projects/server/cli` – Command-line interface tools
 - `projects/server/benchmarks` – `api-benchmark.ts` times public API calls through a local server on a database's real data, read-only (crons off); `mise -E remote benchmark:api resolve | measure <scopes.json>` runs it against production, on a pinned CPU clock
 - `projects/server/dashboards` – Metabase dashboards as versioned MongoDB pipelines, one module per card, tested against seeded data; `mise -E remote dashboard:sync <dashboard>` pushes one, named in `dashboard-sync.command.ts`, and leaves a removed card's question in Metabase to archive by hand

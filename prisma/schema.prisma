@@ -331,6 +331,8 @@ model Favorite {
   @@index([screenshotId, ip])
   /// Index to be used to find all Favorites for a single Screenshot.
   @@index([screenshotId])
+  /// Counts a set of screenshots' Favorites per date for the statistics API, covered by the index.
+  @@index([screenshotId, favoritedAt])
   /// Index to be used to find all Favorites for a single Creator.
   @@index([creatorId])
   /// Index to be used for usage analytics per session.
@@ -356,7 +358,9 @@ model View {
   /// when the player switched usage statistics off.
   sessionId    String?
 
-  @@index([screenshotId])
+  /// Counts a set of screenshots' views and finds each (viewer, screenshot) pair's first view for
+  /// the statistics API, covered by the index; also serves every lookup by Screenshot alone.
+  @@index([screenshotId, creatorId, viewedAt])
   @@index([creatorId])
   // Composite index for querying with date bounds to propose again screenshots the user hasn't seen
   // in a while.

@@ -66,6 +66,7 @@ TypeScript, one root `tsconfig.json` covering the whole repo; `tsconfig.app.json
 - `.agents/skills` – Project skills, exposed to Claude Code through symlinks in `.claude/skills`
 - `.github/workflows` – CI
 - `docs/adr` – Architecture decision records; read before re-deciding something already settled.
+- `docs/api` – Public API reference, in ASD-STE100; update with the API's behavior.
 - `docs/agents/dependency-updates.md` – Dependency ledger: skipped upgrades and workarounds for a dependency's bug, each with what lifts it; read before upgrading a dependency.
 - `docs/solutions` – Problem-shaped learnings captured by the `/ca-compound` skill (root cause, gotcha, "what didn't work"); search it before diagnosing or re-deciding.
 

@@ -51,6 +51,8 @@ class MaintenanceMiddleware implements NestMiddleware {
 class MaintenanceModeError extends StandardError {
   public override httpErrorType = ServiceUnavailableException;
 
+  public override readonly isReported = false;
+
   public constructor(message: string) {
     const explanation = message == 'true' ? `Please check back later.` : message;
 

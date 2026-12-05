@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, spyOn, test } from 'bun:test';
 import { Logger } from '@nestjs/common';
+import * as sentry from '@sentry/bun';
 import { type Creator, Prisma, type Screenshot } from '#prisma-lib/client';
 import { nn } from '../../shared/utils/type-assertion';
 import { config } from '../config';
@@ -1046,6 +1047,8 @@ describe('SeriesController', () => {
       // The request logger reports a 503 as an error.
       const logError = spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
 
+      const captureException = spyOn(sentry, 'captureException');
+
       try {
         const response = await get(`creator=${creator.id}&bucket=day&metrics=views`);
 
@@ -1060,12 +1063,16 @@ describe('SeriesController', () => {
 
         // Under what is left of the request's five seconds.
         expect(calls).toEqual([{ pipeline: expect.any(Array), options: { maxTimeMS: 5000 } }]);
+
+        // An expected answer to a heavy query, not a fault of the server.
+        expect(captureException).not.toHaveBeenCalled();
       } finally {
         logError.mockRestore();
+        captureException.mockRestore();
       }
     });
 
-    test(`runs the aggregations one after another, each under what is left`, async () => {
+    test(`runs the aggregations side by side, each under what is left`, async () => {
       const viewCalls: unknown[] = [];
       const favoriteCalls: unknown[] = [];
 
@@ -1073,8 +1080,7 @@ describe('SeriesController', () => {
       const viewAggregateRaw = async (args: unknown): Promise<unknown[]> => {
         viewCalls.push(args);
 
-        // The clock moves after a tick, so concurrent aggregations would all read the full budget.
-        // Advanced synchronously, this test passes on concurrent code too (checked by reverting).
+        // The clock moves after a tick, so aggregations run one after another would read less.
         await Promise.resolve();
 
         setSystemTime(new Date(Date.now() + 3000));
@@ -1094,25 +1100,19 @@ describe('SeriesController', () => {
         value: { aggregateRaw: favoriteAggregateRaw }
       });
 
-      // The request logger reports a 503 as an error.
-      const logError = spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
+      const response = await get(`creator=${creator.id}&bucket=day`);
 
-      try {
-        const response = await get(`creator=${creator.id}&bucket=day`);
+      expect(response.statusCode).toBe(200);
 
-        expect(response.statusCode).toBe(503);
-        expect(response.json<{ error: string }>().error).toBe('TimeBudgetExceededError');
+      // Views, unique views, and favorites all start before any of them spends time.
+      expect(viewCalls).toEqual([
+        { pipeline: expect.any(Array), options: { maxTimeMS: 5000 } },
+        { pipeline: expect.any(Array), options: { maxTimeMS: 5000 } }
+      ]);
 
-        // Views then unique views; favorites would start with the budget spent.
-        expect(viewCalls).toEqual([
-          { pipeline: expect.any(Array), options: { maxTimeMS: 5000 } },
-          { pipeline: expect.any(Array), options: { maxTimeMS: 2000 } }
-        ]);
-
-        expect(favoriteCalls).toEqual([]);
-      } finally {
-        logError.mockRestore();
-      }
+      expect(favoriteCalls).toEqual([
+        { pipeline: expect.any(Array), options: { maxTimeMS: 5000 } }
+      ]);
     });
 
     test(`answers 503 in maintenance mode, like the rest of the API`, async () => {
@@ -1121,16 +1121,20 @@ describe('SeriesController', () => {
       // The request logger reports a 503 as an error.
       const logError = spyOn(Logger.prototype, 'error').mockReturnValue(undefined);
 
+      const captureException = spyOn(sentry, 'captureException');
+
       Reflect.set(config.http, 'maintenanceMessage', 'true');
 
       try {
         const response = await get(`creator=${creator.id}&bucket=day`);
 
         expect(response.statusCode).toBe(503);
+        expect(captureException).not.toHaveBeenCalled();
       } finally {
         Reflect.set(config.http, 'maintenanceMessage', maintenanceMessage);
 
         logError.mockRestore();
+        captureException.mockRestore();
       }
     });
   });

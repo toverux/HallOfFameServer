@@ -8,7 +8,7 @@ import { config } from '../config';
 /**
  * Catch-all error filter, uses the base exception filter to handle all errors that reach it, but
  * adds Sentry error reporting for all errors that are not {@link HttpException} (unless status
- * 500+) or {@link StandardError}.
+ * 500+) or {@link StandardError} (unless status 500+ and {@link StandardError.isReported}).
  */
 @Catch()
 export class GlobalExceptionFilter extends BaseExceptionFilter {
@@ -28,11 +28,14 @@ export class GlobalExceptionFilter extends BaseExceptionFilter {
 
     const reqId = request.id;
 
-    // Report unknown errors and 500+ errors to Sentry, log the rest as warnings.
+    const isExpected = error instanceof StandardError && !error.isReported;
+
+    // Report unknown errors and unexpected 500+ errors to Sentry, log the rest as warnings.
     if (
       !(responseError instanceof HttpException) ||
-      // oxlint-disable-next-line typescript/no-unsafe-enum-comparison - Nest status number vs enum
-      responseError.getStatus() >= HttpStatus.INTERNAL_SERVER_ERROR
+      (!isExpected &&
+        // oxlint-disable-next-line typescript/no-unsafe-enum-comparison - Nest status number vs enum
+        responseError.getStatus() >= HttpStatus.INTERNAL_SERVER_ERROR)
     ) {
       // We do not need to call this.logger.error() as it's already handled by super.catch().
       sentry.captureException(error, { extra: { reqId } });

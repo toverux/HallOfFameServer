@@ -23,6 +23,12 @@ export abstract class StandardError extends Error {
     objectOrError?: unknown,
     descriptionOrOptions?: string | HttpExceptionOptions
   ) => HttpException;
+
+  /**
+   * Whether the HTTP layer reports the error to Sentry when its status is 500 or more.
+   * A subclass whose 500+ answer is expected, and no fault of the server, turns it off.
+   */
+  public readonly isReported: boolean = true;
 }
 
 export abstract class AuthError extends StandardError {}

@@ -83,7 +83,7 @@ const WHOLE_SCOPE = '';
 @Injectable()
 export class SeriesService {
   /**
-   * Database time one request may spend, every aggregation it runs included.
+   * Time one request may spend in the database, from its first query to its last aggregation's end.
    */
   private static readonly timeBudgetMs = 5000;
 
@@ -104,13 +104,11 @@ export class SeriesService {
       $match: { screenshotId: { $in: screenshots.map(({ id }) => ({ $oid: id })) } }
     };
 
-    const counts: GroupCounts[] = [];
-
-    // An empty scope still runs the pipelines, so MongoDB checks the timezone.
-    for (const metric of query.metrics) {
-      // oxlint-disable-next-line no-await-in-loop - each runs under what the previous ones left
-      counts.push(await this.countPerBucket(metric, match, { ...query, deadline }));
-    }
+    // Side by side, each under what the scope's resolution left, so the budget bounds the request's
+    // wall time; an empty scope still runs the pipelines, so MongoDB checks the timezone.
+    const counts = await Promise.all(
+      query.metrics.map(metric => this.countPerBucket(metric, match, { ...query, deadline }))
+    );
 
     const asOf = new Date();
 
@@ -382,6 +380,8 @@ export class SeriesService {
 
 export class TimeBudgetExceededError extends StandardError {
   public override httpErrorType = ServiceUnavailableException;
+
+  public override readonly isReported = false;
 
   public constructor(options?: ErrorOptions) {
     super(

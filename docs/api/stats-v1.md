@@ -198,7 +198,7 @@ A scope with no event is not an error. The status is 200, and `buckets` and the 
 ## Size
 
 - A response is small, unless you use a split with `bucket=day`.
-- For the largest creator, `split=screenshot` with `bucket=day` gives 1.3 MB of JSON, or 87 kB with gzip.
+- For the largest creator, `split=screenshot` with `bucket=day` gives 1.3 MB of JSON, or 86 kB with gzip.
 - Get this response with compression. A browser asks for compression automatically.
 - To make it smaller, use a larger bucket or a range.
 

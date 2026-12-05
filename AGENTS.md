@@ -56,6 +56,7 @@ TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` in
 - `projects/server/rest` – REST API controllers
 - `projects/server/graphql` – GraphQL resolvers and schema
 - `projects/server/cli` – Command-line interface tools
+- `projects/server/benchmarks` – `api-benchmark.ts` times public API calls through a local server on a database's real data, read-only (crons off); `mise -E remote benchmark:api resolve | measure <scopes.json>` runs it against production, on a pinned CPU clock
 - `projects/server/dashboards` – Metabase dashboards as versioned MongoDB pipelines, one module per card, tested against seeded data; `mise -E remote dashboard:sync <dashboard>` pushes one, named in `dashboard-sync.command.ts`, and leaves a removed card's question in Metabase to archive by hand
 - `projects/server/services` – Business logic services
 - `projects/server/testing` – Shared test infrastructure: preloads, factories, fakes, the `fetch` stub, the testing-module and test app builders
@@ -82,7 +83,7 @@ TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` in
 - `mise fix:oxlint`, `mise fix:oxfmt`: The individual fixers.
 - `docker build -t halloffameserver . --target release --progress=plain`: Check that the Docker build works; the full build's final stage runs `db push` and `migrate` against the dev MongoDB, reachable only with `--network=host`.
 - To exercise a migration against real data, clone the collections it touches from the dev database (a production copy) into a scratch database on the same server with `$out: { db, coll }`, run the runner there with `mise exec -- env HOF_DATABASE_URL=mongodb://localhost/<scratch> bun projects/server/cli/main.ts migrate`, then drop the scratch database; the dev copy stays untouched.
-- `mise -E remote tunnel <command>` runs a command with the production database reachable; wrap a command using `$HOF_DATABASE_URL` in `sh -c '…'`.
+- `mise -E remote tunnel <command>` runs a command with the production database reachable; wrap a command using `$HOF_DATABASE_URL` in `sh -c '…'`. A server booted through it writes even under `NODE_ENV=test`: `UsageController` syncs the usage events' TTL index at boot.
 
 Run `mise tasks` to see the full shortcut list; append arguments freely, mise passes them through (ex. `mise some:task --some-arg`).
 Do NOT use npx to run commands; prefer mise shortcuts, or bun/bunx when no shortcut exists.

@@ -21,6 +21,10 @@ description = "Pushes a versioned Metabase dashboard by name, updating it in pla
 # The CLI connects to the database at boot.
 run = "mise tunnel mise run:cli dashboard sync"
 
+[tasks."benchmark:api"]
+description = "Times the API's calls on the remote database through a local server, read-only: `resolve` prints the scopes, `measure <scopes.json>` the table."
+run = "mise tunnel bun projects/server/benchmarks/api-benchmark.ts"
+
 [tasks."tunnel"]
 description = "Runs a command with the remote database reachable."
 usage = '''

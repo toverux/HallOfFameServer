@@ -65,7 +65,7 @@ No cron runs, and the app logs only errors, so a passing run prints nothing.
 - Cover the 401 of an authenticated route and the 403 of an owner-only one.
 - Await `testApp.backgroundTasks.settled()` before asserting on work a request left running.
 - Read the database through `testApp.prisma` for state no route serializes, such as a click counter.
-- Freeze the clock with `setSystemTime()` from `bun:test` to assert a relative date: see `docs/solutions/localized-date-tests-depend-on-process-timezone.md`.
+- Freeze the clock with `setSystemTime()` from `bun:test` to assert a relative date: see `docs/solutions/localized-date-tests-depend-on-process-timezone.md`. Reset it first in `afterEach`, before the close, or a throwing close leaves later files frozen.
 
 ## Assertions
 

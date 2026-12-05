@@ -138,8 +138,8 @@ export class ScreenshotController {
       where: { creatorId: resolvedCreatorId ?? Prisma.skip },
       include: {
         creator: true,
-        favorites: includeFavorites ? { include: { creator: true } } : Prisma.skip,
-        views: includeViews ? { include: { creator: true } } : Prisma.skip
+        favorites: includeFavorites || Prisma.skip,
+        views: includeViews || Prisma.skip
       }
     });
 
@@ -193,8 +193,8 @@ export class ScreenshotController {
       where: { id },
       include: {
         creator: true,
-        favorites: includeFavorites ? { include: { creator: true } } : Prisma.skip,
-        views: includeViews ? { include: { creator: true } } : Prisma.skip
+        favorites: includeFavorites || Prisma.skip,
+        views: includeViews || Prisma.skip
       }
     });
 

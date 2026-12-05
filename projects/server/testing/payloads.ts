@@ -95,26 +95,24 @@ function expectedCreatorPayload(creator: Creator): Payload {
 }
 
 /**
- * @param creator The Creator who favorited, when the route loads it.
+ * The Favorite as `FavoriteService.serialize` returns it.
  */
-export function expectedFavoritePayload(favorite: Favorite, creator?: Creator): Payload {
+export function expectedFavoritePayload(favorite: Favorite): Payload {
   return {
     id: favorite.id,
     favoritedAt: favorite.favoritedAt.toISOString(),
     creatorId: favorite.creatorId,
-    creator: creator && expectedCreatorPayload(creator),
     screenshotId: favorite.screenshotId
   };
 }
 
 /**
- * @param creator The Creator who viewed, when the route loads it.
+ * The View as `ViewService.serialize` returns it.
  */
-export function expectedViewPayload(view: View, creator?: Creator): Payload {
+export function expectedViewPayload(view: View): Payload {
   return {
     id: view.id,
     creatorId: view.creatorId,
-    creator: creator && expectedCreatorPayload(creator),
     screenshotId: view.screenshotId,
     viewedAt: view.viewedAt.toISOString()
   };

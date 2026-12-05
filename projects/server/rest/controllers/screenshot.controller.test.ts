@@ -238,8 +238,8 @@ describe('ScreenshotController', () => {
 
       expect(response.json<unknown>()).toEqual([
         expectedScreenshotPayload(screenshot, creator, {
-          favorites: [expectedFavoritePayload(favorite, fan)],
-          views: [expectedViewPayload(view, fan)],
+          favorites: [expectedFavoritePayload(favorite)],
+          views: [expectedViewPayload(view)],
           __favorited: false
         })
       ]);
@@ -367,8 +367,8 @@ describe('ScreenshotController', () => {
       expect(response.json<unknown>()).toEqual(
         expectedScreenshotPayload(screenshot, creator, {
           showcasedMod: null,
-          favorites: [expectedFavoritePayload(favorite, fan)],
-          views: [expectedViewPayload(view, fan)],
+          favorites: [expectedFavoritePayload(favorite)],
+          views: [expectedViewPayload(view)],
           __favorited: false
         })
       );

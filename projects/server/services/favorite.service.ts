@@ -1,9 +1,9 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { type Creator, type Favorite, Prisma, type Screenshot } from '#prisma-lib/client';
-import { type JsonObject, optionallySerialized } from '../../shared/utils/json';
+import type { JsonObject } from '../../shared/utils/json';
 import { nn } from '../../shared/utils/type-assertion';
 import { StandardError } from '../common/standard-error';
-import { CreatorService, uniqueUserConditions } from './creator.service';
+import { uniqueUserConditions } from './creator.service';
 import { PrismaService } from './prisma.service';
 import { ScreenshotStatsService } from './screenshot-stats.service';
 
@@ -11,9 +11,6 @@ import { ScreenshotStatsService } from './screenshot-stats.service';
 export class FavoriteService {
   @Inject(PrismaService)
   private readonly prisma!: PrismaService;
-
-  @Inject(CreatorService)
-  private readonly creatorService!: CreatorService;
 
   @Inject(ScreenshotStatsService)
   private readonly screenshotStatsService!: ScreenshotStatsService;
@@ -138,14 +135,11 @@ export class FavoriteService {
   /**
    * Serializes a {@link Favorite} to a JSON object for API responses.
    */
-  public serialize(favorite: Favorite & { creator?: Creator }): JsonObject {
+  public serialize(favorite: Favorite): JsonObject {
     return {
       id: favorite.id,
       favoritedAt: favorite.favoritedAt.toISOString(),
       creatorId: favorite.creatorId,
-      creator: optionallySerialized(
-        favorite.creator && this.creatorService.serialize(favorite.creator)
-      ),
       screenshotId: favorite.screenshotId
     };
   }

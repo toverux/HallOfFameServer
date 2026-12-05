@@ -9,8 +9,7 @@ import {
   type View
 } from '#prisma-lib/client';
 import { hours } from '../../shared/utils/duration';
-import { type JsonObject, optionallySerialized } from '../../shared/utils/json';
-import { CreatorService } from './creator.service';
+import type { JsonObject } from '../../shared/utils/json';
 import { PrismaService } from './prisma.service';
 import { ScreenshotStatsService } from './screenshot-stats.service';
 
@@ -18,9 +17,6 @@ import { ScreenshotStatsService } from './screenshot-stats.service';
 export class ViewService {
   @Inject(PrismaService)
   private readonly prisma!: PrismaService;
-
-  @Inject(CreatorService)
-  private readonly creatorService!: CreatorService;
 
   @Inject(ScreenshotStatsService)
   private readonly screenshotStatsService!: ScreenshotStatsService;
@@ -175,11 +171,10 @@ export class ViewService {
   /**
    * Serializes a {@link View} to a JSON object for API responses.
    */
-  public serialize(view: View & { creator?: Creator }): JsonObject {
+  public serialize(view: View): JsonObject {
     return {
       id: view.id,
       creatorId: view.creatorId,
-      creator: optionallySerialized(view.creator && this.creatorService.serialize(view.creator)),
       screenshotId: view.screenshotId,
       viewedAt: view.viewedAt.toISOString()
     };

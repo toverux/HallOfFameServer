@@ -144,10 +144,9 @@ export class MigrateCommand extends CommandRunner {
     // Run the migration.
     await migration.run(this.db, session);
 
-    // Record the migration
-    await this.db.collection('migrations').insertOne({
-      name: migrationFile,
-      executedAt: new Date()
-    });
+    // Record the migration in the same transaction, so a rollback also leaves it pending.
+    await this.db
+      .collection('migrations')
+      .insertOne({ name: migrationFile, executedAt: new Date() }, { session });
   }
 }

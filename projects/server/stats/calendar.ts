@@ -5,7 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { unreachable } from '../../shared/utils/type-assertion';
+import { nn, unreachable } from '../../shared/utils/type-assertion';
 
 export const bucketUnits = ['day', 'week', 'month', 'year'] as const;
 
@@ -88,28 +88,42 @@ export function bucketStartOfInstant(instant: Date, unit: BucketUnit, timezone: 
     day: '2-digit'
   }).formatToParts(instant);
 
-  const part = (type: Intl.DateTimeFormatPartTypes): number =>
-    Number(parts.find(candidate => candidate.type == type)?.value);
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    nn(parts.find(candidate => candidate.type == type)).value;
 
-  const date = new Date(Date.UTC(part('year'), part('month') - 1, part('day')));
+  return bucketStartOfDate(`${part('year')}-${part('month')}-${part('day')}`, unit);
+}
+
+/**
+ * The name of the bucket holding a calendar date.
+ */
+export function bucketStartOfDate(date: string, unit: BucketUnit): string {
+  const parsed = parseDate(date);
 
   switch (unit) {
     case 'day': {
-      return formatDate(date);
+      return date;
     }
     case 'week': {
-      return formatDate(mondayOf(date));
+      return formatDate(mondayOf(parsed));
     }
     case 'month': {
-      return formatDate(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)));
+      return formatDate(new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), 1)));
     }
     case 'year': {
-      return formatDate(new Date(Date.UTC(date.getUTCFullYear(), 0, 1)));
+      return formatDate(new Date(Date.UTC(parsed.getUTCFullYear(), 0, 1)));
     }
     default: {
       return unreachable(unit);
     }
   }
+}
+
+/**
+ * The calendar date before another.
+ */
+export function previousDay(date: string): string {
+  return formatDate(new Date(parseDate(date).getTime() - DAY_IN_MS));
 }
 
 /**

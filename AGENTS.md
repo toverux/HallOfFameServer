@@ -36,16 +36,15 @@ When changing public API behavior, pull the latest `dev` branch in `../hof-viewe
 
 ## Project settings
 
-TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` included; `tsconfig.app.json` narrows it to the three Angular entry points for the client build:
+TypeScript, one root `tsconfig.json` covering the whole repo; `tsconfig.app.json` narrows it to the three Angular entry points for the client build:
 
 - `bun check` type-checks with TypeScript 7's semantics; the `typescript` 6.0.3 package serves the editor and the Angular compiler, so the editor can disagree with `mise check` on a TypeScript 7 change.
 - TypeScript 6.0.3, extending `@toverux/blanc-hopital/tsconfig/strict` (strictest, minus `noPropertyAccessFromIndexSignature`) and `/tsconfig/bun`.
 - `verbatimModuleSyntax` and `erasableSyntaxOnly` on; `isolatedModules` on, except off in the Angular build.
 - `experimentalDecorators` and `emitDecoratorMetadata` on, for NestJS and Angular dependency injection.
 - `noEmit` is restored to `false` (the bun base sets it true) because the Angular CLI cannot build otherwise.
-- `moduleDetection: force` (from the bun base), so the import-free `.agents/hooks` scripts are modules rather than colliding global scripts.
 - `#prisma-lib/*` maps to the generated `prisma/lib/*`, which `build:prisma:generate` writes and `.gitignore` excludes.
-- Server, CLI, and `.agents/hooks` run on Bun; the Angular client runs in the browser, its SSR bundle inside the Bun server.
+- Server and CLI run on Bun; the Angular client runs in the browser, its SSR bundle inside the Bun server.
 
 ## Repository structure
 
@@ -63,7 +62,6 @@ TypeScript, one root `tsconfig.json` covering the whole repo, `.agents/hooks` in
 - `projects/server/http-tests` – HTTP request files for manual testing with JetBrains HTTP Client, not part of the test suite
 - `projects/shared` – Shared code between client and server
 - `.agents/rules` – Code style rules loaded into the agent's context
-- `.agents/hooks` – Editor hooks (em-dash and line-length checks), wired in `.claude/settings.json`
 - `.agents/skills` – Project skills, exposed to Claude Code through symlinks in `.claude/skills`
 - `.github/workflows` – CI
 - `docs/adr` – Architecture decision records; read before re-deciding something already settled.

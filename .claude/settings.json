@@ -27,14 +27,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mise exec bun -- bun \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-line-length.ts\" --extensions ts,tsx,scss,html --suppressions \"oxlint-disable|@ts-expect-error\""
-          },
-          {
-            "type": "command",
-            "command": "mise exec bun -- bun \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-em-dashes.ts\" --allow-extensions md,txt"
-          },
-          {
-            "type": "command",
             "command": "jq -r '.tool_input.file_path // empty' | grep -q 'schema\\.prisma$' && { echo 'schema.prisma changed; regenerating the Prisma client...' >&2; mise build:prisma:generate >&2; } ; exit 0"
           }
         ]

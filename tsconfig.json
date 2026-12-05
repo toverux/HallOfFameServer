@@ -16,8 +16,6 @@
       "#prisma-lib/*": ["./prisma/lib/*"]
     }
   },
-  // The default "**/*" skips dot-folders, so list them explicitly.
-  "include": ["**/*", ".agents/hooks/**/*"],
   "angularCompilerOptions": {
     "disableTypeScriptVersionCheck": true
   }
